@@ -24,7 +24,7 @@ export default function Privacy() {
         <section>
           <h2 className="text-xl font-semibold text-blue-900">Server-assisted document conversion</h2>
           <p>
-            PDF to Word and Word to PDF send the selected document to PDFNova&apos;s API over HTTPS
+            PDF to Word, Word to PDF, PowerPoint to PDF, and Excel&apos;s workbook print layout send the selected document to PDFNova&apos;s API over HTTPS
             for conversion. The converted result is returned to your browser, and temporary
             working files are removed after processing. Do not use these converters when your
             document-handling requirements prohibit remote processing.

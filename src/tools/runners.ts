@@ -231,12 +231,13 @@ const RUNNERS: Record<ToolId, ToolRunner> = {
     };
   },
 
-  "word-to-pdf": async (ctx): Promise<RunResult> => {
-    const { wordToPDF } = await import("./engine/office");
-    return { outputs: await wordToPDF({ file: ctx.files[0], signal: ctx.signal, onProgress: ctx.onProgress }) };
-  },
+  "word-to-pdf": runOfficeToPDF,
+  "powerpoint-to-pdf": runOfficeToPDF,
 
   "excel-to-pdf": async (ctx): Promise<RunResult> => {
+    if (str(ctx, "layout", "table") === "workbook" && /\.xlsx?$/i.test(ctx.files[0].name)) {
+      return runOfficeToPDF(ctx);
+    }
     const { excelToPDF } = await import("./engine/office");
     return {
       outputs: await excelToPDF({
@@ -251,6 +252,11 @@ const RUNNERS: Record<ToolId, ToolRunner> = {
     };
   },
 };
+
+async function runOfficeToPDF(ctx: Parameters<ToolRunner>[0]): Promise<RunResult> {
+  const { officeToPDF } = await import("./engine/office");
+  return { outputs: await officeToPDF({ file: ctx.files[0], signal: ctx.signal, onProgress: ctx.onProgress }) };
+}
 
 export function getRunner(id: ToolId): ToolRunner {
   return RUNNERS[id];

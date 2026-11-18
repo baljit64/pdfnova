@@ -1,3 +1,4 @@
+import { officePdfAvailable } from "../../tools/office-availability";
 import type { ToolId } from "../../tools/types";
 
 export interface ToolSeo {
@@ -85,10 +86,16 @@ export const TOOL_SEO: Record<ToolId, ToolSeo> = {
       "Convert DOC and DOCX files to PDF online for free with PDFNova. Download a shareable document using server-assisted conversion, with no account required.",
     h1: "Word to PDF Converter",
   },
+  "powerpoint-to-pdf": {
+    title: "PowerPoint to PDF Converter | PDFNova",
+    description: "Export PPT and PPTX slides to a shareable PDF using server-assisted conversion. Preview the PDF before sending or printing it.",
+    h1: "PowerPoint to PDF Converter",
+  },
   "excel-to-pdf": {
     title: "Excel to PDF Online Free – Convert XLS & XLSX | PDFNova",
-    description:
-      "Convert Excel spreadsheets to PDF online for free. Turn XLS, XLSX, or CSV data into readable PDF tables with sheet and orientation controls.",
+    description: officePdfAvailable
+      ? "Export Excel as PDF with browser-based tables or server-assisted workbook print layout. Supports XLS, XLSX and CSV."
+      : "Convert Excel spreadsheets to PDF online for free. Turn XLS, XLSX, or CSV data into readable PDF tables with sheet and orientation controls.",
     h1: "Excel to PDF Converter",
   },
 };

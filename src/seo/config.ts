@@ -119,9 +119,8 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     indexable: false,
   },
   "/powerpoint-to-pdf": {
-    title: "PowerPoint to PDF Converter – Coming Soon | PDFNova",
-    description:
-      "PDFNova's PowerPoint to PDF converter is under development. Explore the PDF tools that are currently available.",
+    title: "PowerPoint to PDF Converter | PDFNova",
+    description: "PowerPoint to PDF requires PDFNova's server-assisted converter.",
     indexable: false,
   },
 };

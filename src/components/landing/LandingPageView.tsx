@@ -14,6 +14,12 @@ interface Props {
 }
 
 /** Shared server-rendered template behind every canonical tool page. */
+const processingLabels = {
+  client: "Processed in your browser",
+  hybrid: "Browser export or server-assisted conversion",
+  server: "Server-assisted conversion",
+};
+
 export default function LandingPageView({ page }: Props) {
   const tool = getTool(page.toolId);
   const relatedGuides = BLOG_POSTS.filter((post) => post.tool.href === `/${tool.slug}`);
@@ -52,7 +58,7 @@ export default function LandingPageView({ page }: Props) {
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-[var(--text-secondary)]">{tool.tagline}</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-[var(--text-secondary)]">
             <span className="inline-flex items-center gap-1.5"><UserRoundCheck className="h-4 w-4 text-[var(--success)]" /> No signup required</span>
-            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[var(--success)]" /> {tool.processingType === "client" ? "Processed in your browser" : "Server-assisted conversion"}</span>
+            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[var(--success)]" /> {processingLabels[tool.processingType]}</span>
             <span className="inline-flex items-center gap-1.5"><MonitorSmartphone className="h-4 w-4 text-[var(--success)]" /> Works in modern browsers</span>
           </div>
         </Container>

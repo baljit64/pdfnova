@@ -19,6 +19,7 @@ export type ToolId =
   | "jpg-to-pdf"
   | "pdf-to-word"
   | "word-to-pdf"
+  | "powerpoint-to-pdf"
   | "excel-to-pdf";
 
 /** Where a selected document is handled once the user starts a tool. */

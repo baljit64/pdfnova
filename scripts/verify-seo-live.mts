@@ -1,3 +1,4 @@
+import { officePdfAvailable } from "../src/tools/office-availability";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import http from "node:http";
@@ -163,7 +164,7 @@ const noindexPaths = [
   "/files",
   "/pdf-to-excel",
   "/pdf-to-powerpoint",
-  "/powerpoint-to-pdf",
+  ...(officePdfAvailable ? [] : ["/powerpoint-to-pdf"]),
 ];
 
 const port = await reservePort();

@@ -37,7 +37,7 @@ fi
 "$VENV_DIR/bin/python" -m pip install -r "$PYTHON_DIR/requirements.txt"
 
 if ! command -v libreoffice >/dev/null 2>&1 && ! command -v soffice >/dev/null 2>&1; then
-  echo "LibreOffice is not installed; Word-to-PDF conversion will be unavailable locally." >&2
+  echo "LibreOffice is not installed; Office-to-PDF conversion will be unavailable locally." >&2
 fi
 if ! command -v tesseract >/dev/null 2>&1 || ! command -v gs >/dev/null 2>&1; then
   echo "Tesseract and Ghostscript are required for scanned PDF OCR. Install them to use the OCR option." >&2

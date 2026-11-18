@@ -512,7 +512,11 @@ export default function ToolWorkspace({ tool, page, variation }: Props) {
 
       {files.length > 0 && (
         <OptionsForm
-          fields={tool.options ?? []}
+          fields={(tool.options ?? []).filter((field) => {
+            if (tool.id !== "excel-to-pdf") return true;
+            if (field.key === "layout") return /\.xlsx?$/i.test(files[0].name);
+            return options.layout !== "workbook" || !/\.xlsx?$/i.test(files[0].name);
+          })}
           values={options}
           onChange={updateOption}
           disabled={running}

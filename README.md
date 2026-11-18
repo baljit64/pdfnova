@@ -95,3 +95,30 @@ Run the complete rendered SEO audit after a production build:
 ```bash
 npm run seo:check
 ```
+
+### Office to PDF in Next.js
+
+The Next.js Node route at `/api/convert/office-to-pdf` converts DOC, DOCX, PPT,
+PPTX, XLS, and XLSX using locally installed LibreOffice Writer, Impress, and Calc.
+The conversion uses a temporary directory and removes
+it when the request finishes. Install LibreOffice locally or set
+`LIBREOFFICE_PATH` to the absolute path to `soffice`.
+
+The root Dockerfile includes LibreOffice and common fonts. Build it with the
+same public Supabase and Python API settings used for your frontend:
+
+```sh
+docker build \
+  --build-arg NEXT_PUBLIC_SUPABASE_URL \
+  --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+  --build-arg NEXT_PUBLIC_PYTHON_API_URL \
+  -t pdfnova .
+docker run --rm -p 3000:3000 pdfnova
+```
+
+For a Vercel frontend, set `OFFICE_PDF_ORIGIN` to the HTTPS origin of the
+deployed container and redeploy. The frontend forwards the conversion endpoint
+to that origin. Without this setting, the Vercel catalog hides PowerPoint to PDF
+and Excel uses browser table export. Word to PDF continues to use the existing
+backend. PDF to Word with OCR, the file archive, and the contact form still use
+the existing backend.

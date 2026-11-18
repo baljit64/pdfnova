@@ -1,3 +1,4 @@
+import { officePdfAvailable } from "../tools/office-availability";
 import ToolCard from "../components/tools/ToolCard";
 import Container from "../components/ui/Container";
 import SectionHeading from "../components/ui/SectionHeading";
@@ -7,9 +8,10 @@ const CONVERTERS = [
   { id: "pdf-to-jpg", title: "PDF to JPG", description: "Render each selected PDF page as a compact JPG image." },
   { id: "jpg-to-pdf", title: "JPG to PDF", description: "Arrange JPG images and combine them into one polished PDF." },
   { id: "pdf-to-word", title: "PDF to Word", description: "Turn PDF content into an editable DOCX document." },
+  { id: "powerpoint-to-pdf", title: "PowerPoint to PDF", description: "Export PPT and PPTX slides as a shareable PDF." },
   { id: "word-to-pdf", title: "Word to PDF", description: "Convert DOC and DOCX documents into dependable PDF files." },
   { id: "excel-to-pdf", title: "Excel to PDF", description: "Lay out spreadsheet data as clear, readable PDF tables." },
-];
+].filter((tool) => tool.id !== "powerpoint-to-pdf" || officePdfAvailable);
 
 export default function ConvertPDF() {
   return (

@@ -4,6 +4,7 @@
  *
  * Keep this honest — a landing page that overpromises is worse than no page.
  */
+import { officePdfAvailable } from "../../tools/office-availability";
 import type { ToolId } from "../../tools/types";
 import type { ContentBlock, FaqItem, ListItem } from "./types";
 
@@ -297,7 +298,7 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       {
         question: "Will the text still be selectable after compression?",
         answer:
-          "With the Lossless level, yes — nothing about the page content changes. With Balanced, Strong or Target size, pages are re-rendered as images, so text becomes part of the picture and is no longer selectable or searchable. Choose Lossless if searchable text matters more than size.",
+          "With the Lossless level, yes — nothing about the page content changes. Balanced, Strong and Target size can return an image-based PDF, where text is no longer selectable or searchable. They can also return the structural rewrite, which preserves existing searchable text. Choose Lossless if searchable text matters more than size.",
       },
       {
         question: "What does the target size mode actually do?",
@@ -323,7 +324,7 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       ],
     },
     limitations:
-      "Searchable pages are preserved rather than flattened, so text-heavy documents may shrink less than scanned pages. Compression also cannot reduce a file below the size its content fundamentally requires.",
+      "Choose Lossless to preserve existing searchable text. Image-based compression can flatten text, and text-heavy PDFs may shrink less than scanned documents. Compression also cannot reduce a file below the size its content fundamentally requires.",
   },
 
   "rotate-pdf": {
@@ -1083,6 +1084,42 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       "This tool sends your file to PDFNova's API rather than processing it on your device. OCR must be enabled for scanned PDFs, and complex layouts can still require manual correction afterwards.",
   },
 
+  "powerpoint-to-pdf": {
+    intro: [
+      "Use a PDF when recipients need to read or print your slides without opening PowerPoint. Upload one PPT or PPTX file, up to 40 MB, and download a document with each visible slide on its own page.",
+      "Slide order and page dimensions come from the presentation. Check the result before distributing it, especially if your deck uses custom fonts, diagrams or charts. A font substitution can change where lines wrap or push text beyond a slide boundary.",
+    ],
+    benefits: [
+      { title: "Review on any PDF viewer", body: "Share the same set of static slides with a reviewer who does not have the source presentation." },
+      { title: "Keep the slide canvas", body: "A widescreen deck stays widescreen in the PDF. Set print scaling in your PDF viewer when you need it to fit a standard sheet of paper." },
+    ],
+    steps: [
+      { title: "Choose a deck", body: "Upload a PPT or PPTX file. Save any changes before uploading so the intended version is converted." },
+      { title: "Convert to PDF", body: "The presentation goes to PDFNova's server, where LibreOffice Impress exports the slides." },
+      { title: "Preview and download", body: "Check slide count, alignment and any text close to a slide edge, then save the PDF." },
+    ],
+    features: [
+      { title: "PPT and PPTX support", body: "Export an older PowerPoint presentation or a current PPTX file." },
+      { title: "Selectable text where supported", body: "Text that Impress exports as text stays selectable. Text already embedded in an image remains part of the image." },
+    ],
+    useCases: [
+      { title: "Send a class handout", body: "Export a deck for students who need a static copy. Add captions directly to slides when a video or animation carries information they need." },
+      { title: "Share a review copy", body: "Use the PDF to review slide order and layout. Open the original deck to make any edits." },
+    ],
+    faqs: [
+      { question: "Will animations and video play in the PDF?", answer: "The PDF shows static slide pages. Include a still frame or written summary in the source deck if those elements are essential to understanding the slide." },
+      { question: "Are hidden slides and speaker notes exported?", answer: "The default export uses visible slides. Unhide any slide you want to share and move essential notes onto a slide if the reader needs them." },
+      { question: "Why does text wrap differently?", answer: "If a font is unavailable on the server, LibreOffice may substitute another font. Try a more widely available font in the source deck and preview the new PDF." },
+    ],
+    technical: {
+      heading: "How presentation export works",
+      paragraphs: [
+        "LibreOffice Impress opens the presentation and exports its static slide layout. The engine writes a temporary PDF and returns it to your browser. The server removes the working files when the request finishes.",
+      ],
+    },
+    limitations: "Complex PowerPoint effects, fonts, and embedded objects can render differently in LibreOffice. Review the PDF against the source deck before distributing it.",
+  },
+
   "word-to-pdf": {
     intro: [
       "Sending a Word document to someone means hoping their fonts, their version of Word and their page setup match yours. Sending a PDF means it looks the same for everybody. That is why nearly every application form, submission portal and job posting asks for a PDF.",
@@ -1187,6 +1224,9 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
     intro: [
       "Spreadsheets are for working in; PDFs are for sending. The moment you share an XLSX you invite formula changes, broken references and version confusion, and the recipient sees whatever their own column widths and zoom level happen to be. A PDF of the same data is fixed, readable and safe to circulate.",
       "This tool reads your workbook and lays each sheet out as a properly formatted table with a header row, alternating row shading and sensible column widths. Convert every sheet in the workbook or just the first, in portrait or landscape.",
+      ...(officePdfAvailable ? [
+        "For an XLS or XLSX with an established print layout, choose Workbook print layout. LibreOffice Calc uses the workbook's print areas and page settings. Check page breaks and chart placement in the result. CSV uses the readable table export.",
+      ] : []),
     ],
     benefits: [
       {
@@ -1241,7 +1281,9 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       {
         question: "Are charts and images in my spreadsheet converted?",
         answer:
-          "No. This tool converts cell data into formatted tables. Charts, images, shapes and conditional formatting are not carried across. If you need a chart in the PDF, export it as an image and use the JPG to PDF tool.",
+          officePdfAvailable
+            ? "Choose Workbook print layout to include charts and images in the workbook's print areas. Readable table export only includes cell data."
+            : "Readable table export only includes cell data. If you need a chart in the PDF, export it as an image and use the JPG to PDF tool.",
       },
       {
         question: "Are formulas converted, or their results?",
@@ -1261,7 +1303,9 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       {
         question: "Does my spreadsheet get uploaded?",
         answer:
-          "No. The workbook is parsed and the PDF is built entirely inside your browser. Nothing is sent anywhere.",
+          officePdfAvailable
+            ? "Readable table export keeps the source spreadsheet in your browser. Workbook print layout uploads it to PDFNova for temporary conversion. Signed-in results are uploaded to your private archive in either mode."
+            : "The source spreadsheet stays in your browser. If you are signed in, the completed PDF is uploaded to your private archive.",
       },
     ],
     technical: {
@@ -1272,7 +1316,8 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       ],
     },
     limitations:
-      "Only cell values are converted — charts, images, shapes, conditional formatting and cell colours are not reproduced — and very wide tables can become cramped even in landscape.",
+      "Readable table export converts cell values, and very wide tables can become cramped even in landscape."
+      + (officePdfAvailable ? " In workbook print layout mode, check complex charts, formatting, and page breaks against the original workbook." : ""),
   },
 };
 
