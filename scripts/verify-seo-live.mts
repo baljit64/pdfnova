@@ -302,6 +302,13 @@ try {
   assert.match(homeHtml, /Frequently asked questions/i);
   const homeHrefs = new Set(tags(homeHtml, "a").map((tag) => attribute(tag, "href")));
   for (const tool of canonicalTools) assert.ok(homeHrefs.has(tool.path), tool.path);
+  const converterHtml = renderedHtml.get("/convert-pdf");
+  assert.ok(converterHtml, "Missing rendered converter catalog");
+  const converterHrefs = new Set(tags(converterHtml, "a").map((tag) => attribute(tag, "href")));
+  for (const path of ["/pdf-to-excel", "/pdf-to-powerpoint", ...(officePdfAvailable ? [] : ["/powerpoint-to-pdf"])]) {
+    assert.ok(!homeHrefs.has(path), `Homepage advertises unfinished tool ${path}`);
+    assert.ok(!converterHrefs.has(path), `Converter catalog advertises unfinished tool ${path}`);
+  }
   console.log(`ok - homepage links to all ${canonicalTools.length} functional tools with anchors`);
 
   const headLinks = tags(homeHtml, "link").map((tag) => ({

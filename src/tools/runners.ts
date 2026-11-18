@@ -80,11 +80,15 @@ const RUNNERS: Record<ToolId, ToolRunner> = {
     if (saved > 0) {
       notice = `${formatBytes(result.originalSize)} → ${formatBytes(result.finalSize)}, ${percent}% smaller.`;
     } else {
-      notice = `This PDF is already well optimised — we could not make it meaningfully smaller without hurting quality. It is ${formatBytes(result.finalSize)}.`;
+      notice = `The file did not shrink. Output size is ${formatBytes(result.finalSize)}.`;
     }
     if (result.missedTarget) {
-      notice += " We could not reach your target size without unreadable quality, so this is the smallest usable version.";
+      notice += " The available compression settings did not reach your target size.";
     }
+
+    notice += result.recompressedPages > 0
+      ? ` Recompressed ${result.recompressedPages} ${result.recompressedPages === 1 ? "page" : "pages"} without detected text. Pages with detected text were preserved.`
+      : " Pages were preserved, including any searchable text in the original.";
 
     return { outputs: result.outputs, notice };
   },

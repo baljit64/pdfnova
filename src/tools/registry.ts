@@ -121,10 +121,11 @@ const TOOL_CONFIGS: Record<ToolId, Omit<ToolDefinition, "processingType">> = {
         defaultValue: "balanced",
         choices: [
           { label: "Lossless — structure only, pages untouched", value: "lossless" },
-          { label: "Balanced — good quality, much smaller", value: "balanced" },
-          { label: "Strong — smallest file", value: "strong" },
-          { label: "Target size — keep trying until it fits", value: "target" },
+          { label: "Balanced — moderate image compression", value: "balanced" },
+          { label: "Strong — heavier image compression", value: "strong" },
+          { label: "Target size — try to meet a size limit", value: "target" },
         ],
+        help: "Lossless preserves every page. Other levels may re-render pages without detected text.",
       },
       {
         key: "targetKB",

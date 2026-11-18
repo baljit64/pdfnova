@@ -229,15 +229,15 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
   "compress-pdf": {
     intro: [
       "Almost every PDF that is too large is too large for the same reason: it contains page images at a far higher resolution than anyone will ever look at. A phone photo of a receipt dropped into a document can easily be 8 MB on its own. PDFNova's compressor attacks that directly, and it tells you honestly what it achieved.",
-      "There are four levels. Lossless rewrites the file structure without touching a single page, which helps some documents and does nothing for others. Balanced and Strong re-render pages at a lower resolution and quality. Target size keeps trying progressively harder settings until the file fits the number you gave it, which is what you want when a portal refuses anything over 1 MB.",
+      "There are four levels. Lossless rewrites the file structure without touching a single page, which helps some documents and does nothing for others. Balanced and Strong try re-rendering pages without detected text. They copy pages with detected text and keep the structural rewrite if it is smaller. Target size tries up to six settings and reports whether it reached the limit you entered.",
     ],
     benefits: [
       {
         title: "A real size target",
-        body: "Give the tool a number in kilobytes and it will keep trying harder settings until the output fits, rather than compressing once and leaving you to guess.",
+        body: "Give the tool a number in kilobytes and the tool will try up to six settings to meet your limit.",
       },
       {
-        title: "It never makes things worse",
+        title: "Keeps the smaller output",
         body: "If aggressive compression produces a larger file than a simple structural rewrite, the smaller of the two is what you get. The result is never bigger than what a plain re-save would give you.",
       },
       {
@@ -257,16 +257,16 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       },
       {
         title: "Compress",
-        body: "Progress is reported page by page. Larger documents take longer because every page is re-rendered.",
+        body: "Image-based passes report progress page by page. Lossless compression only rewrites the file structure.",
       },
       {
         title: "Check the numbers and download",
-        body: "The results panel shows the original size, the new size and the saving. Preview the document before downloading to confirm it is still readable.",
+        body: "The results panel reports the output size and how many pages without detected text were re-rendered. Preview the document before downloading to confirm it is still readable.",
       },
     ],
     features: [
       { title: "Four levels", body: "Lossless, Balanced, Strong, and an iterative Target size mode." },
-      { title: "Size targeting", body: "Six progressively stronger passes are tried until your target is met." },
+      { title: "Size targeting", body: "If the structural rewrite misses the target, the tool tries up to six image-based settings." },
       { title: "Before and after", body: "Every run reports the original size, final size and percentage saved." },
       { title: "Preview first", body: "Read the compressed document in the browser before you commit to it." },
       { title: "Cancel mid-run", body: "Stop a long compression at any point without leaving a partial file behind." },
@@ -278,7 +278,7 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       },
       {
         title: "Emailing a scanned document",
-        body: "A scanned twenty-page contract can easily exceed 25 MB. Balanced compression usually brings it under a typical mail attachment limit while keeping it perfectly readable.",
+        body: "For a scanned contract over your email limit, try Balanced and check the final size. Preview small print and signatures before sending.",
       },
       {
         title: "Publishing to a website",
@@ -293,12 +293,12 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       {
         question: "How small can you make my PDF?",
         answer:
-          "It depends entirely on what is in it. Scanned documents and image-heavy files often drop by 70 to 90 per cent. A text-only PDF exported from a word processor is already efficient and may barely change — the tool will tell you when that is the case rather than shipping a pointless file.",
+          "The saving depends on the source. High-resolution scans can shrink considerably. An already efficient text PDF may barely change or may grow slightly after a structural rewrite. The result shows the output size.",
       },
       {
         question: "Will the text still be selectable after compression?",
         answer:
-          "With the Lossless level, yes — nothing about the page content changes. Balanced, Strong and Target size can return an image-based PDF, where text is no longer selectable or searchable. They can also return the structural rewrite, which preserves existing searchable text. Choose Lossless if searchable text matters more than size.",
+          "Lossless preserves every page. Balanced, Strong and Target size also preserve pages where the tool detects selectable text, including pages with an OCR text layer. They may re-render pages without detected text as images. Compression does not add OCR.",
       },
       {
         question: "What does the target size mode actually do?",
@@ -320,11 +320,11 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       heading: "How compression works",
       paragraphs: [
         "The Lossless level loads the document with pdf-lib and re-saves it using cross-reference object streams. This packs the file's internal structure more tightly without altering any page content — useful for documents with a lot of structural bloat, neutral for everything else.",
-        "The other levels take a different route. Each page is rendered to a canvas with pdf.js at a chosen scale, encoded as a JPEG at a chosen quality, and embedded into a fresh PDF at the original page dimensions. Target size mode walks through six scale-and-quality pairs from 1.5x at 82 per cent quality down to 0.55x at 34 per cent, stopping at the first one that meets your number. Whatever route is taken, the final output is compared against the plain lossless rewrite and the smaller of the two wins.",
+        "For other levels, pdf.js checks each page for selectable text. The tool copies pages with detected text and preserves pages it cannot inspect reliably. It renders only the remaining pages to a canvas and embeds them as JPEGs. Target size mode walks through six scale-and-quality pairs from 1.5x at 82 per cent quality down to 0.55x at 34 per cent, stopping at the first one that meets your number. Whatever route is taken, the final output is compared against the plain lossless rewrite and the smaller of the two wins.",
       ],
     },
     limitations:
-      "Choose Lossless to preserve existing searchable text. Image-based compression can flatten text, and text-heavy PDFs may shrink less than scanned documents. Compression also cannot reduce a file below the size its content fundamentally requires.",
+      "Choose Lossless when every page must keep its original content. Pages without detected text may lose fine detail when re-rendered. Text-heavy PDFs may shrink less because their text pages are copied.",
   },
 
   "rotate-pdf": {

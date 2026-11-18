@@ -57,7 +57,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Compress the PDF in four steps",
         paragraphs: [
-          "Open PDFNova's Compress PDF tool and add the document. Select a compression level based on your target. Balanced is the safest starting point; strong produces a smaller file, while target-size mode keeps trying to fit a limit you provide.",
+          "Open PDFNova's Compress PDF tool and add the document. Select a compression level based on your target. Choose Lossless to preserve every page. Balanced, Strong, and Target size preserve pages with detected text and may re-render the others. The result reports how many pages were re-rendered.",
           "Run the tool and download the new PDF. Keep the original until you have opened the smaller copy and checked the pages that matter most.",
         ],
         bullets: [
