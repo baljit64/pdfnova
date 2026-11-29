@@ -3,6 +3,7 @@
  * conversions are handled by the Python API.
  */
 import { baseName } from "./blob";
+import { officePdfAvailable } from "../office-availability";
 import { pythonApi } from "../../lib/python-api";
 import type { ToolOutput } from "../types";
 import {
@@ -320,21 +321,30 @@ export async function excelToPDF({
   return [{ name: `${baseName(file.name)}.pdf`, blob, kind: "pdf", size: blob.size }];
 }
 
-export interface WordToPdfParams {
+export interface OfficeToPdfParams {
   file: File;
   signal: AbortSignal;
   onProgress?: Progress;
 }
 
-export async function wordToPDF({
+export async function officeToPDF({
   file,
   signal,
   onProgress = noopProgress,
-}: WordToPdfParams): Promise<ToolOutput[]> {
+}: OfficeToPdfParams): Promise<ToolOutput[]> {
   const body = new FormData();
   body.append("file", file);
   onProgress(20, "Uploading to the document converter");
-  const response = await fetch(pythonApi("/convert/word-to-pdf"), { method: "POST", body, signal });
+  const options = { method: "POST", body, signal };
+  const wordDocument = /\.docx?$/i.test(file.name);
+  const endpoint = wordDocument && !officePdfAvailable
+    ? pythonApi("/convert/word-to-pdf")
+    : "/api/convert/office-to-pdf";
+  let response = await fetch(endpoint, options);
+  // Preserve the existing Word path on hosts without LibreOffice or with smaller body limits.
+  if (wordDocument && officePdfAvailable && [413, 503].includes(response.status)) {
+    response = await fetch(pythonApi("/convert/word-to-pdf"), options);
+  }
   if (!response.ok) throw new Error(await conversionError(response));
   onProgress(85, "Downloading the PDF");
   const blob = await response.blob();

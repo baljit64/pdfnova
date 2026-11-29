@@ -11,6 +11,7 @@ const allTools = [
   "jpg-to-pdf",
   "pdf-to-word",
   "word-to-pdf",
+  "powerpoint-to-pdf",
   "excel-to-pdf",
 ].join("|");
 
@@ -71,8 +72,21 @@ const legacyToolRedirects = [
   },
 ];
 
+const officePdfOrigin = process.env.OFFICE_PDF_ORIGIN;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_OFFICE_PDF_AVAILABLE: String(process.env.VERCEL !== "1" || Boolean(officePdfOrigin)),
+  },
+  async rewrites() {
+    return {
+      beforeFiles: officePdfOrigin ? [{
+        source: "/api/convert/office-to-pdf",
+        destination: `${new URL(officePdfOrigin).origin}/api/convert/office-to-pdf`,
+      }] : [],
+    };
+  },
   reactStrictMode: true,
   async headers() {
     return [

@@ -412,8 +412,7 @@ export interface CompressParams {
   file: File;
   /**
    * `lossless` only rewrites the file structure and never touches page content.
-   * The other levels re-render pages as JPEG, which is what actually moves the
-   * needle on scan-heavy PDFs.
+   * The other levels can re-render pages without detected text as JPEG.
    */
   level: "lossless" | "balanced" | "strong" | "target";
   /** Only read when `level` is "target". */
@@ -426,6 +425,7 @@ export interface CompressResult {
   outputs: ToolOutput[];
   originalSize: number;
   finalSize: number;
+  recompressedPages: number;
   /** True when a size target was requested but could not be reached. */
   missedTarget: boolean;
 }
@@ -455,7 +455,7 @@ async function rasterPass(
   onProgress: Progress,
   progressBase: number,
   progressSpan: number
-): Promise<Uint8Array> {
+): Promise<{ bytes: Uint8Array; recompressedPages: number }> {
   const pdfjs = await loadPdfJs();
   const { PDFDocument } = await import("pdf-lib");
 
@@ -465,6 +465,7 @@ async function rasterPass(
   ).promise;
   const doc = await PDFDocument.create();
   const sourceDocument = await PDFDocument.load(source.slice(0), { updateMetadata: false });
+  let recompressedPages = 0;
 
   try {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
@@ -503,6 +504,7 @@ async function rasterPass(
       const image = await doc.embedJpg(new Uint8Array(await jpeg.arrayBuffer()));
       // Keep the page at its original point size so the document still prints correctly.
       const page = doc.addPage([image.width / pass.scale, image.height / pass.scale]);
+      recompressedPages++;
       page.drawImage(image, {
         x: 0,
         y: 0,
@@ -514,7 +516,7 @@ async function rasterPass(
     await pdf.destroy();
   }
 
-  return doc.save({ useObjectStreams: true, addDefaultPage: false });
+  return { bytes: await doc.save({ useObjectStreams: true, addDefaultPage: false }), recompressedPages };
 }
 
 export async function compressPDF({
@@ -528,19 +530,20 @@ export async function compressPDF({
   const originalSize = file.size;
   const stem = baseName(file.name);
 
-  const finish = (bytes: Uint8Array, missedTarget: boolean): CompressResult => {
+  onProgress(5, "Reading document");
+  const lossless = await losslessRewrite(new Uint8Array(source.slice(0)));
+
+  const finish = (bytes: Uint8Array, missedTarget: boolean, recompressedPages = 0): CompressResult => {
     const blob = pdfBlob(bytes);
     onProgress(100);
     return {
       outputs: [{ name: `${stem}-compressed.pdf`, blob, kind: "pdf", size: blob.size }],
       originalSize,
       finalSize: blob.size,
+      recompressedPages,
       missedTarget,
     };
   };
-
-  onProgress(5, "Reading document");
-  const lossless = await losslessRewrite(new Uint8Array(source.slice(0)));
 
   if (level === "lossless") return finish(lossless, false);
 
@@ -556,23 +559,25 @@ export async function compressPDF({
         ? COMPRESSION_PASSES.slice(2, 3)
         : COMPRESSION_PASSES;
 
-  let best: Uint8Array | null = null;
+  let best: Awaited<ReturnType<typeof rasterPass>> | null = null;
 
   for (let i = 0; i < passes.length; i++) {
     assertNotAborted(signal);
     const span = Math.floor(90 / passes.length);
     const result = await rasterPass(source, passes[i], signal, onProgress, 5 + i * span, span);
 
-    if (!best || result.byteLength < best.byteLength) best = result;
+    if (!best || result.bytes.byteLength < best.bytes.byteLength) best = result;
     // Fixed levels run a single pass; only a size target keeps searching.
     if (level !== "target") break;
-    if (targetBytes && result.byteLength <= targetBytes) return finish(result, false);
+    if (targetBytes && result.bytes.byteLength <= targetBytes) {
+      return finish(result.bytes, false, result.recompressedPages);
+    }
   }
 
   if (!best) return finish(lossless, level === "target");
 
   // Never hand back something larger than the plain rewrite.
-  const chosen = best.byteLength < lossless.byteLength ? best : lossless;
-  const missedTarget = level === "target" && !!targetBytes && chosen.byteLength > targetBytes;
-  return finish(chosen, missedTarget);
+  const chosen = best.bytes.byteLength < lossless.byteLength ? best : { bytes: lossless, recompressedPages: 0 };
+  const missedTarget = level === "target" && !!targetBytes && chosen.bytes.byteLength > targetBytes;
+  return finish(chosen.bytes, missedTarget, chosen.recompressedPages);
 }

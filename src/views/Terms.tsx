@@ -61,7 +61,7 @@ export default function Terms() {
         <section>
           <h2 className="text-xl font-semibold text-blue-900">Server-assisted processing</h2>
           <p>
-            Most tools run in the browser. PDF to Word and Word to PDF use PDFNova&apos;s API for
+            Most tools run in the browser. PDF to Word, Word to PDF, PowerPoint to PDF, and Excel&apos;s workbook print layout use PDFNova&apos;s API for
             server-assisted conversion.
             Conversion results can vary with document structure and the installed fonts. The tool
             pages and Privacy Policy identify when a file is sent to PDFNova&apos;s API.

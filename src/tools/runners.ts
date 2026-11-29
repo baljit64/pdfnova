@@ -80,11 +80,15 @@ const RUNNERS: Record<ToolId, ToolRunner> = {
     if (saved > 0) {
       notice = `${formatBytes(result.originalSize)} → ${formatBytes(result.finalSize)}, ${percent}% smaller.`;
     } else {
-      notice = `This PDF is already well optimised — we could not make it meaningfully smaller without hurting quality. It is ${formatBytes(result.finalSize)}.`;
+      notice = `The file did not shrink. Output size is ${formatBytes(result.finalSize)}.`;
     }
     if (result.missedTarget) {
-      notice += " We could not reach your target size without unreadable quality, so this is the smallest usable version.";
+      notice += " The available compression settings did not reach your target size.";
     }
+
+    notice += result.recompressedPages > 0
+      ? ` Recompressed ${result.recompressedPages} ${result.recompressedPages === 1 ? "page" : "pages"} without detected text. Pages with detected text were preserved.`
+      : " Pages were preserved, including any searchable text in the original.";
 
     return { outputs: result.outputs, notice };
   },
@@ -231,12 +235,13 @@ const RUNNERS: Record<ToolId, ToolRunner> = {
     };
   },
 
-  "word-to-pdf": async (ctx): Promise<RunResult> => {
-    const { wordToPDF } = await import("./engine/office");
-    return { outputs: await wordToPDF({ file: ctx.files[0], signal: ctx.signal, onProgress: ctx.onProgress }) };
-  },
+  "word-to-pdf": runOfficeToPDF,
+  "powerpoint-to-pdf": runOfficeToPDF,
 
   "excel-to-pdf": async (ctx): Promise<RunResult> => {
+    if (str(ctx, "layout", "table") === "workbook" && /\.xlsx?$/i.test(ctx.files[0].name)) {
+      return runOfficeToPDF(ctx);
+    }
     const { excelToPDF } = await import("./engine/office");
     return {
       outputs: await excelToPDF({
@@ -251,6 +256,11 @@ const RUNNERS: Record<ToolId, ToolRunner> = {
     };
   },
 };
+
+async function runOfficeToPDF(ctx: Parameters<ToolRunner>[0]): Promise<RunResult> {
+  const { officeToPDF } = await import("./engine/office");
+  return { outputs: await officeToPDF({ file: ctx.files[0], signal: ctx.signal, onProgress: ctx.onProgress }) };
+}
 
 export function getRunner(id: ToolId): ToolRunner {
   return RUNNERS[id];

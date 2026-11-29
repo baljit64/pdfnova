@@ -28,6 +28,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "A practical guide to making a PDF smaller while keeping text readable and images clear enough for its destination.",
     publishedAt: "2026-08-08",
+    updatedAt: "2026-11-29",
     category: "Guides",
     readingTime: 6,
     featured: true,
@@ -57,7 +58,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Compress the PDF in four steps",
         paragraphs: [
-          "Open PDFNova's Compress PDF tool and add the document. Select a compression level based on your target. Balanced is the safest starting point; strong produces a smaller file, while target-size mode keeps trying to fit a limit you provide.",
+          "Open PDFNova's Compress PDF tool and add the document. Select a compression level based on your target. Choose Lossless to preserve every page. Balanced, Strong, and Target size preserve pages with detected text and may re-render the others. The result reports how many pages were re-rendered.",
           "Run the tool and download the new PDF. Keep the original until you have opened the smaller copy and checked the pages that matter most.",
         ],
         bullets: [
@@ -65,6 +66,13 @@ export const BLOG_POSTS: BlogPost[] = [
           "Choose balanced, strong, lossless, or target-size mode.",
           "Start compression and download the result.",
           "Open the output and inspect text, signatures, charts, and small print.",
+        ],
+      },
+      {
+        heading: "Example workflow for a 2 MB application upload",
+        paragraphs: [
+          "Suppose your application portal accepts one PDF under 2 MB and your file contains a selectable cover letter followed by scanned certificates. Choose Target size and enter 1900 KB to leave room below the cutoff. Check the actual output size in your file manager because a target setting can miss the requested size.",
+          "Open the result and search for a phrase from the cover letter. Then zoom in on the certificate numbers and stamps. If the result is too large or those details are hard to read, start again with the original file. Crop empty margins in the source scans or remove pages only when the portal allows it, then create a new PDF and check it again.",
         ],
       },
       {
@@ -362,6 +370,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "Learn what converts cleanly, what usually needs repair, and how to review a new Word document before editing it.",
     publishedAt: "2026-07-02",
+    updatedAt: "2026-11-29",
     category: "Guides",
     readingTime: 6,
     visual: "study",
@@ -385,7 +394,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Convert and preserve the original",
         paragraphs: [
-          "Open PDFNova's PDF to Word tool, add the PDF, and start the conversion. Download the DOCX into a separate working folder rather than saving over an earlier editable source. The PDF should remain your visual reference while you repair and edit the Word copy.",
+          "Open PDFNova's PDF to Word tool and add the PDF. If the pages are scans, turn on Scanned document OCR and select the language used in the document. Start the conversion, then download the DOCX alongside the original PDF so you can compare them while editing.",
         ],
         bullets: [
           "Keep the source PDF unchanged.",
@@ -399,6 +408,13 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           "Inspect tables, columns, footnotes, page breaks, headers, bullet indentation, and text placed over images. These elements depend heavily on page geometry and can be rebuilt with extra text boxes or manual spacing during conversion.",
           "Turn on Word's formatting marks when a paragraph refuses to move normally. Hidden line breaks, tabs, and section breaks are easier to fix when you can see them. Replace repeated spaces with proper paragraph and table formatting instead of nudging content into place.",
+        ],
+      },
+      {
+        heading: "Example workflow for a scanned invoice",
+        paragraphs: [
+          "Try selecting and copying the invoice number from the PDF before conversion. If you only select the page image, enable OCR and choose the invoice language. In the DOCX, compare the invoice number, date, each line-item amount, and the total with the original. Pay particular attention to decimal separators and lookalike characters such as O and 0.",
+          "If the invoice already has selectable text, leave OCR off and focus on the table layout. Check that each amount is beside the right description and that the tax and total rows are still distinct. A correct-looking total can sit under the wrong heading when the layout shifts.",
         ],
       },
       {

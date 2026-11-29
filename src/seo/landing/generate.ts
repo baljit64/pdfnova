@@ -15,7 +15,17 @@ import { getToolSeo } from "./toolSeo";
 export const CANONICAL_VARIATION = "canonical";
 
 function privacySection(tool: ToolDefinition): ContentBlock {
-  if (tool.processingType !== "client") {
+  if (tool.processingType === "hybrid") {
+    return {
+      heading: "Privacy",
+      paragraphs: [
+        "Readable table export runs in your browser. Workbook print layout sends the spreadsheet to PDFNova's API over HTTPS for temporary conversion.",
+        "Signed-in results are automatically uploaded to your private archive. Use readable table export while signed out if your file and result must stay on your device.",
+      ],
+    };
+  }
+
+  if (tool.processingType === "server") {
     return {
       heading: "Privacy",
       paragraphs: [
@@ -42,7 +52,7 @@ function securitySection(tool: ToolDefinition): ContentBlock {
       heading: "Security",
       paragraphs: [
         "The page and PDFNova's API use HTTPS. The conversion is handled by PDFNova's API, so this is not on-device processing.",
-        `The API validates the submitted ${tool.acceptLabel} file and enforces the tool's ${tool.maxFileSizeMB} MB limit before forwarding it.`,
+        `For server-assisted conversion, the API validates the submitted file and enforces the tool's ${tool.maxFileSizeMB} MB limit.`,
         "For documents where the transfer itself is the concern, use an on-device tool or a trusted desktop application instead.",
       ],
     };

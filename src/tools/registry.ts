@@ -5,6 +5,7 @@
  *
  * Execution lives in `runners.ts`, which is only ever imported from the client.
  */
+import { officePdfAvailable } from "./office-availability";
 import type { ProcessingType, ToolDefinition, ToolId } from "./types";
 
 const PDF_ACCEPT = "application/pdf,.pdf";
@@ -26,7 +27,8 @@ export const TOOL_PROCESSING: Record<ToolId, ProcessingType> = {
   "jpg-to-pdf": "client",
   "pdf-to-word": "server",
   "word-to-pdf": "server",
-  "excel-to-pdf": "client",
+  "powerpoint-to-pdf": "server",
+  "excel-to-pdf": officePdfAvailable ? "hybrid" : "client",
 };
 
 const TOOL_CONFIGS: Record<ToolId, Omit<ToolDefinition, "processingType">> = {
@@ -119,10 +121,11 @@ const TOOL_CONFIGS: Record<ToolId, Omit<ToolDefinition, "processingType">> = {
         defaultValue: "balanced",
         choices: [
           { label: "Lossless — structure only, pages untouched", value: "lossless" },
-          { label: "Balanced — good quality, much smaller", value: "balanced" },
-          { label: "Strong — smallest file", value: "strong" },
-          { label: "Target size — keep trying until it fits", value: "target" },
+          { label: "Balanced — moderate image compression", value: "balanced" },
+          { label: "Strong — heavier image compression", value: "strong" },
+          { label: "Target size — try to meet a size limit", value: "target" },
         ],
+        help: "Lossless preserves every page. Other levels may re-render pages without detected text.",
       },
       {
         key: "targetKB",
@@ -700,7 +703,29 @@ const TOOL_CONFIGS: Record<ToolId, Omit<ToolDefinition, "processingType">> = {
     outputKind: "pdf",
     available: true,
     keywords: ["word to pdf", "docx to pdf", "convert doc to pdf", "save word as pdf"],
-    related: ["pdf-to-word", "excel-to-pdf", "merge-pdf", "compress-pdf"],
+    related: ["pdf-to-word", "excel-to-pdf", "powerpoint-to-pdf", "merge-pdf"],
+  },
+
+  "powerpoint-to-pdf": {
+    id: "powerpoint-to-pdf",
+    slug: "powerpoint-to-pdf",
+    name: "PowerPoint to PDF",
+    verb: "convert",
+    outputNoun: "PDF",
+    actionLabel: "Convert to PDF",
+    tagline: "Export a presentation as a PDF with one page per visible slide.",
+    blurb: "Turn PowerPoint slides into a shareable PDF.",
+    accept: ".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    acceptLabel: "PPT or PPTX",
+    extensions: [".ppt", ".pptx"],
+    multiple: false,
+    minFiles: 1,
+    maxFiles: 1,
+    maxFileSizeMB: 40,
+    outputKind: "pdf",
+    available: officePdfAvailable,
+    keywords: ["powerpoint to pdf", "pptx to pdf", "ppt to pdf"],
+    related: ["word-to-pdf", "excel-to-pdf", "merge-pdf", "compress-pdf"],
   },
 
   "excel-to-pdf": {
@@ -721,6 +746,17 @@ const TOOL_CONFIGS: Record<ToolId, Omit<ToolDefinition, "processingType">> = {
     maxFiles: 1,
     maxFileSizeMB: 40,
     options: [
+      ...(officePdfAvailable ? [{
+        key: "layout",
+        label: "Export layout",
+        type: "select" as const,
+        defaultValue: "table",
+        choices: [
+          { label: "Readable table (in your browser)", value: "table" },
+          { label: "Workbook print layout (server-assisted)", value: "workbook" },
+        ],
+        help: "Workbook print layout sends your XLS or XLSX to PDFNova's server and uses its sheets, print areas and page settings.",
+      }] : []),
       {
         key: "sheets",
         label: "Sheets to include",

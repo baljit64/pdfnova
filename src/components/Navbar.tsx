@@ -11,6 +11,7 @@ import { useEffect, useState, type FocusEvent } from "react";
 import { useRouter } from "next/navigation";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Container from "./ui/Container";
+import { officePdfAvailable } from "../tools/office-availability";
 import ToolIcon from "./tools/ToolIcon";
 
 type MenuName = "tools" | "convert" | null;
@@ -45,6 +46,7 @@ const TOOL_GROUPS = [
     title: "Convert to PDF",
     links: [
       ["word-to-pdf", "Word to PDF"],
+      ...(officePdfAvailable ? [["powerpoint-to-pdf", "PowerPoint to PDF"]] as const : []),
       ["excel-to-pdf", "Excel to PDF"],
       ["jpg-to-pdf", "JPG to PDF"],
     ],

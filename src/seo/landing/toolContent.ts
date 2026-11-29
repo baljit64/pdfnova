@@ -4,6 +4,7 @@
  *
  * Keep this honest — a landing page that overpromises is worse than no page.
  */
+import { officePdfAvailable } from "../../tools/office-availability";
 import type { ToolId } from "../../tools/types";
 import type { ContentBlock, FaqItem, ListItem } from "./types";
 
@@ -228,15 +229,15 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
   "compress-pdf": {
     intro: [
       "Almost every PDF that is too large is too large for the same reason: it contains page images at a far higher resolution than anyone will ever look at. A phone photo of a receipt dropped into a document can easily be 8 MB on its own. PDFNova's compressor attacks that directly, and it tells you honestly what it achieved.",
-      "There are four levels. Lossless rewrites the file structure without touching a single page, which helps some documents and does nothing for others. Balanced and Strong re-render pages at a lower resolution and quality. Target size keeps trying progressively harder settings until the file fits the number you gave it, which is what you want when a portal refuses anything over 1 MB.",
+      "There are four levels. Lossless rewrites the file structure without touching a single page, which helps some documents and does nothing for others. Balanced and Strong try re-rendering pages without detected text. They copy pages with detected text and keep the structural rewrite if it is smaller. Target size tries up to six settings and reports whether it reached the limit you entered.",
     ],
     benefits: [
       {
         title: "A real size target",
-        body: "Give the tool a number in kilobytes and it will keep trying harder settings until the output fits, rather than compressing once and leaving you to guess.",
+        body: "Give the tool a number in kilobytes and the tool will try up to six settings to meet your limit.",
       },
       {
-        title: "It never makes things worse",
+        title: "Keeps the smaller output",
         body: "If aggressive compression produces a larger file than a simple structural rewrite, the smaller of the two is what you get. The result is never bigger than what a plain re-save would give you.",
       },
       {
@@ -256,16 +257,16 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       },
       {
         title: "Compress",
-        body: "Progress is reported page by page. Larger documents take longer because every page is re-rendered.",
+        body: "Image-based passes report progress page by page. Lossless compression only rewrites the file structure.",
       },
       {
         title: "Check the numbers and download",
-        body: "The results panel shows the original size, the new size and the saving. Preview the document before downloading to confirm it is still readable.",
+        body: "The results panel reports the output size and how many pages without detected text were re-rendered. Preview the document before downloading to confirm it is still readable.",
       },
     ],
     features: [
       { title: "Four levels", body: "Lossless, Balanced, Strong, and an iterative Target size mode." },
-      { title: "Size targeting", body: "Six progressively stronger passes are tried until your target is met." },
+      { title: "Size targeting", body: "If the structural rewrite misses the target, the tool tries up to six image-based settings." },
       { title: "Before and after", body: "Every run reports the original size, final size and percentage saved." },
       { title: "Preview first", body: "Read the compressed document in the browser before you commit to it." },
       { title: "Cancel mid-run", body: "Stop a long compression at any point without leaving a partial file behind." },
@@ -277,7 +278,7 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       },
       {
         title: "Emailing a scanned document",
-        body: "A scanned twenty-page contract can easily exceed 25 MB. Balanced compression usually brings it under a typical mail attachment limit while keeping it perfectly readable.",
+        body: "For a scanned contract over your email limit, try Balanced and check the final size. Preview small print and signatures before sending.",
       },
       {
         title: "Publishing to a website",
@@ -292,12 +293,12 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       {
         question: "How small can you make my PDF?",
         answer:
-          "It depends entirely on what is in it. Scanned documents and image-heavy files often drop by 70 to 90 per cent. A text-only PDF exported from a word processor is already efficient and may barely change — the tool will tell you when that is the case rather than shipping a pointless file.",
+          "The saving depends on the source. High-resolution scans can shrink considerably. An already efficient text PDF may barely change or may grow slightly after a structural rewrite. The result shows the output size.",
       },
       {
         question: "Will the text still be selectable after compression?",
         answer:
-          "With the Lossless level, yes — nothing about the page content changes. With Balanced, Strong or Target size, pages are re-rendered as images, so text becomes part of the picture and is no longer selectable or searchable. Choose Lossless if searchable text matters more than size.",
+          "Lossless preserves every page. Balanced, Strong and Target size also preserve pages where the tool detects selectable text, including pages with an OCR text layer. They may re-render pages without detected text as images. Compression does not add OCR.",
       },
       {
         question: "What does the target size mode actually do?",
@@ -319,11 +320,11 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       heading: "How compression works",
       paragraphs: [
         "The Lossless level loads the document with pdf-lib and re-saves it using cross-reference object streams. This packs the file's internal structure more tightly without altering any page content — useful for documents with a lot of structural bloat, neutral for everything else.",
-        "The other levels take a different route. Each page is rendered to a canvas with pdf.js at a chosen scale, encoded as a JPEG at a chosen quality, and embedded into a fresh PDF at the original page dimensions. Target size mode walks through six scale-and-quality pairs from 1.5x at 82 per cent quality down to 0.55x at 34 per cent, stopping at the first one that meets your number. Whatever route is taken, the final output is compared against the plain lossless rewrite and the smaller of the two wins.",
+        "For other levels, pdf.js checks each page for selectable text. The tool copies pages with detected text and preserves pages it cannot inspect reliably. It renders only the remaining pages to a canvas and embeds them as JPEGs. Target size mode walks through six scale-and-quality pairs from 1.5x at 82 per cent quality down to 0.55x at 34 per cent, stopping at the first one that meets your number. Whatever route is taken, the final output is compared against the plain lossless rewrite and the smaller of the two wins.",
       ],
     },
     limitations:
-      "Searchable pages are preserved rather than flattened, so text-heavy documents may shrink less than scanned pages. Compression also cannot reduce a file below the size its content fundamentally requires.",
+      "Choose Lossless when every page must keep its original content. Pages without detected text may lose fine detail when re-rendered. Text-heavy PDFs may shrink less because their text pages are copied.",
   },
 
   "rotate-pdf": {
@@ -1083,6 +1084,42 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       "This tool sends your file to PDFNova's API rather than processing it on your device. OCR must be enabled for scanned PDFs, and complex layouts can still require manual correction afterwards.",
   },
 
+  "powerpoint-to-pdf": {
+    intro: [
+      "Use a PDF when recipients need to read or print your slides without opening PowerPoint. Upload one PPT or PPTX file, up to 40 MB, and download a document with each visible slide on its own page.",
+      "Slide order and page dimensions come from the presentation. Check the result before distributing it, especially if your deck uses custom fonts, diagrams or charts. A font substitution can change where lines wrap or push text beyond a slide boundary.",
+    ],
+    benefits: [
+      { title: "Review on any PDF viewer", body: "Share the same set of static slides with a reviewer who does not have the source presentation." },
+      { title: "Keep the slide canvas", body: "A widescreen deck stays widescreen in the PDF. Set print scaling in your PDF viewer when you need it to fit a standard sheet of paper." },
+    ],
+    steps: [
+      { title: "Choose a deck", body: "Upload a PPT or PPTX file. Save any changes before uploading so the intended version is converted." },
+      { title: "Convert to PDF", body: "The presentation goes to PDFNova's server, where LibreOffice Impress exports the slides." },
+      { title: "Preview and download", body: "Check slide count, alignment and any text close to a slide edge, then save the PDF." },
+    ],
+    features: [
+      { title: "PPT and PPTX support", body: "Export an older PowerPoint presentation or a current PPTX file." },
+      { title: "Selectable text where supported", body: "Text that Impress exports as text stays selectable. Text already embedded in an image remains part of the image." },
+    ],
+    useCases: [
+      { title: "Send a class handout", body: "Export a deck for students who need a static copy. Add captions directly to slides when a video or animation carries information they need." },
+      { title: "Share a review copy", body: "Use the PDF to review slide order and layout. Open the original deck to make any edits." },
+    ],
+    faqs: [
+      { question: "Will animations and video play in the PDF?", answer: "The PDF shows static slide pages. Include a still frame or written summary in the source deck if those elements are essential to understanding the slide." },
+      { question: "Are hidden slides and speaker notes exported?", answer: "The default export uses visible slides. Unhide any slide you want to share and move essential notes onto a slide if the reader needs them." },
+      { question: "Why does text wrap differently?", answer: "If a font is unavailable on the server, LibreOffice may substitute another font. Try a more widely available font in the source deck and preview the new PDF." },
+    ],
+    technical: {
+      heading: "How presentation export works",
+      paragraphs: [
+        "LibreOffice Impress opens the presentation and exports its static slide layout. The engine writes a temporary PDF and returns it to your browser. The server removes the working files when the request finishes.",
+      ],
+    },
+    limitations: "Complex PowerPoint effects, fonts, and embedded objects can render differently in LibreOffice. Review the PDF against the source deck before distributing it.",
+  },
+
   "word-to-pdf": {
     intro: [
       "Sending a Word document to someone means hoping their fonts, their version of Word and their page setup match yours. Sending a PDF means it looks the same for everybody. That is why nearly every application form, submission portal and job posting asks for a PDF.",
@@ -1187,6 +1224,9 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
     intro: [
       "Spreadsheets are for working in; PDFs are for sending. The moment you share an XLSX you invite formula changes, broken references and version confusion, and the recipient sees whatever their own column widths and zoom level happen to be. A PDF of the same data is fixed, readable and safe to circulate.",
       "This tool reads your workbook and lays each sheet out as a properly formatted table with a header row, alternating row shading and sensible column widths. Convert every sheet in the workbook or just the first, in portrait or landscape.",
+      ...(officePdfAvailable ? [
+        "For an XLS or XLSX with an established print layout, choose Workbook print layout. LibreOffice Calc uses the workbook's print areas and page settings. Check page breaks and chart placement in the result. CSV uses the readable table export.",
+      ] : []),
     ],
     benefits: [
       {
@@ -1241,7 +1281,9 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       {
         question: "Are charts and images in my spreadsheet converted?",
         answer:
-          "No. This tool converts cell data into formatted tables. Charts, images, shapes and conditional formatting are not carried across. If you need a chart in the PDF, export it as an image and use the JPG to PDF tool.",
+          officePdfAvailable
+            ? "Choose Workbook print layout to include charts and images in the workbook's print areas. Readable table export only includes cell data."
+            : "Readable table export only includes cell data. If you need a chart in the PDF, export it as an image and use the JPG to PDF tool.",
       },
       {
         question: "Are formulas converted, or their results?",
@@ -1261,7 +1303,9 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       {
         question: "Does my spreadsheet get uploaded?",
         answer:
-          "No. The workbook is parsed and the PDF is built entirely inside your browser. Nothing is sent anywhere.",
+          officePdfAvailable
+            ? "Readable table export keeps the source spreadsheet in your browser. Workbook print layout uploads it to PDFNova for temporary conversion. Signed-in results are uploaded to your private archive in either mode."
+            : "The source spreadsheet stays in your browser. If you are signed in, the completed PDF is uploaded to your private archive.",
       },
     ],
     technical: {
@@ -1272,7 +1316,8 @@ export const TOOL_CONTENT: Record<ToolId, ToolContent> = {
       ],
     },
     limitations:
-      "Only cell values are converted — charts, images, shapes, conditional formatting and cell colours are not reproduced — and very wide tables can become cramped even in landscape.",
+      "Readable table export converts cell values, and very wide tables can become cramped even in landscape."
+      + (officePdfAvailable ? " In workbook print layout mode, check complex charts, formatting, and page breaks against the original workbook." : ""),
   },
 };
 

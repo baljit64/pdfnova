@@ -1,3 +1,4 @@
+import { officePdfAvailable } from "../src/tools/office-availability";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { BLOG_POSTS } from "../src/blog/posts";
@@ -54,7 +55,7 @@ const checks: Array<[string, () => void | Promise<void>]> = [
     assert.equal(entries.some((entry) => /100% secure/i.test(entry.description)), false);
   }],
   ["marks auth entry pages and unfinished tools noindex, follow", () => {
-    for (const path of ["/login", "/signup", "/pdf-to-excel", "/pdf-to-powerpoint", "/powerpoint-to-pdf"]) {
+    for (const path of ["/login", "/signup", "/pdf-to-excel", "/pdf-to-powerpoint", ...(officePdfAvailable ? [] : ["/powerpoint-to-pdf"])]) {
       assert.equal(isNoIndex(robotsValue(buildMetadata(path))), true, path);
     }
   }],
@@ -72,7 +73,7 @@ const checks: Array<[string, () => void | Promise<void>]> = [
 
     for (const url of [...expectedToolUrls, ...expectedBlogUrls]) assert.ok(urls.includes(url), url);
     assert.equal(urls.some((url) => LEGACY_TOOL_REDIRECTS.some((redirect) => url === `${SITE_URL}/${redirect.slug}`)), false);
-    for (const path of ["/login", "/signup", "/pdf-to-excel", "/pdf-to-powerpoint", "/powerpoint-to-pdf"]) {
+    for (const path of ["/login", "/signup", "/pdf-to-excel", "/pdf-to-powerpoint", ...(officePdfAvailable ? [] : ["/powerpoint-to-pdf"])]) {
       assert.equal(urls.includes(`${SITE_URL}${path}`), false, path);
     }
     assert.ok(urls.includes(`${SITE_URL}/`));

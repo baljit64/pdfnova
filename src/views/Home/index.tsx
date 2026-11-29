@@ -1,5 +1,6 @@
 "use client";
 
+import { officePdfAvailable } from "../../tools/office-availability";
 import {
   ArrowRight,
   BadgeCheck,
@@ -36,7 +37,6 @@ type HomeTool = {
   title: string;
   category: Exclude<Category, "All tools">;
   description: string;
-  unavailable?: boolean;
 };
 
 const CATEGORIES: Category[] = [
@@ -62,10 +62,10 @@ const TOOLS: HomeTool[] = [
   { id: "edit-pdf", title: "Edit PDF", category: "Edit PDF", description: "Add text and annotations to the page you choose." },
   { id: "sign-pdf", title: "Sign PDF", category: "Edit PDF", description: "Place a signature on a selected PDF page." },
   { id: "watermark", title: "Watermark PDF", category: "Edit PDF", description: "Add text or image watermarks with precise placement." },
-  { id: "pdf-to-powerpoint", title: "PDF to PowerPoint", category: "Convert from PDF", description: "Turn PDF pages into an editable presentation.", unavailable: true },
-  { id: "pdf-to-excel", title: "PDF to Excel", category: "Convert from PDF", description: "Extract PDF tables into spreadsheet-ready data.", unavailable: true },
-  { id: "powerpoint-to-pdf", title: "PowerPoint to PDF", category: "Convert to PDF", description: "Convert presentations into dependable PDF files.", unavailable: true },
+  { id: "powerpoint-to-pdf", title: "PowerPoint to PDF", category: "Convert to PDF", description: "Export PPT and PPTX slides as a shareable PDF." },
 ];
+
+const availableTools = TOOLS.filter((tool) => tool.id !== "powerpoint-to-pdf" || officePdfAvailable);
 
 const POPULAR_IDS = ["merge-pdf", "compress-pdf", "pdf-to-word", "jpg-to-pdf", "split-pdf", "edit-pdf"];
 
@@ -75,7 +75,7 @@ export default function Home() {
 
   const filteredTools = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return TOOLS.filter((tool) => {
+    return availableTools.filter((tool) => {
       const matchesCategory = category === "All tools" || tool.category === category;
       const matchesQuery = !normalized || `${tool.title} ${tool.description}`.toLowerCase().includes(normalized);
       return matchesCategory && matchesQuery;
@@ -83,7 +83,7 @@ export default function Home() {
   }, [category, query]);
 
   const searchMatches = query.trim() ? filteredTools.slice(0, 5) : [];
-  const popularTools = TOOLS.filter((tool) => POPULAR_IDS.includes(tool.id));
+  const popularTools = availableTools.filter((tool) => POPULAR_IDS.includes(tool.id));
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -125,15 +125,9 @@ export default function Home() {
             {query.trim() ? (
               <div className="absolute left-0 right-0 top-[72px] z-20 overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-2 shadow-[var(--shadow-lg)]">
                 {searchMatches.length ? searchMatches.map((tool) => (
-                  tool.unavailable ? (
-                    <div key={tool.id} className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-[var(--text-muted)]">
-                      <span>{tool.title}</span><span className="text-xs font-bold uppercase">Coming soon</span>
-                    </div>
-                  ) : (
-                    <Link key={tool.id} href={`/${tool.id}`} className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold text-[var(--text-primary)] no-underline hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]">
-                      {tool.title}<ArrowRight className="h-4 w-4" />
-                    </Link>
-                  )
+                  <Link key={tool.id} href={`/${tool.id}`} className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold text-[var(--text-primary)] no-underline hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]">
+                    {tool.title}<ArrowRight className="h-4 w-4" />
+                  </Link>
                 )) : <p className="px-4 py-3 text-sm text-[var(--text-secondary)]">No matching tool yet.</p>}
               </div>
             ) : null}
@@ -178,15 +172,13 @@ export default function Home() {
             ))}
           </div>
           <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {TOOLS.map((tool) => (
+            {availableTools.map((tool) => (
               <ToolCard
                 key={tool.id}
                 id={tool.id}
                 href={`/${tool.id}`}
                 title={tool.title}
                 description={tool.description}
-                badge={tool.unavailable ? "Planned" : undefined}
-                unavailable={tool.unavailable}
                 compact
                 hidden={!filteredTools.some((match) => match.id === tool.id)}
               />
