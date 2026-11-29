@@ -4,6 +4,7 @@ import { BLOG_POSTS } from "../../blog/posts";
 import { landingPageSchemas } from "../../seo/schema";
 import JsonLdScript from "../../seo/JsonLdScript";
 import type { LandingPage } from "../../seo/landing/types";
+import { TOOL_WORKFLOWS } from "../../seo/landing/toolWorkflows";
 import { getTool } from "../../tools/registry";
 import ToolIcon from "../tools/ToolIcon";
 import Container from "../ui/Container";
@@ -23,6 +24,9 @@ const processingLabels = {
 export default function LandingPageView({ page }: Props) {
   const tool = getTool(page.toolId);
   const relatedGuides = BLOG_POSTS.filter((post) => post.tool.href === `/${tool.slug}`);
+  const workflow = tool.id === "compress-pdf" || tool.id === "pdf-to-word"
+    ? TOOL_WORKFLOWS[tool.id]
+    : undefined;
 
   return (
     <>
@@ -75,6 +79,32 @@ export default function LandingPageView({ page }: Props) {
               <p key={position} className="text-base leading-8">{paragraph}</p>
             ))}
           </div>
+
+          {workflow && (
+            <section className="mt-12" aria-labelledby="tool-workflow">
+              <h2 id="tool-workflow" className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">{workflow.heading}</h2>
+              <div className="mt-6 grid gap-4 md:grid-cols-3">
+                {workflow.rows.map(([scenario, setting, check]) => (
+                  <article key={scenario} className="rounded-2xl border border-[var(--border)] bg-[var(--page)] p-5">
+                    <h3 className="font-bold text-[var(--text-primary)]">{scenario}</h3>
+                    <dl className="mt-4 space-y-3 text-base leading-6 text-[var(--text-secondary)]">
+                      <div>
+                        <dt className="font-semibold">Start with</dt>
+                        <dd>{setting}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-semibold">{workflow.checkLabel}</dt>
+                        <dd>{check}</dd>
+                      </div>
+                    </dl>
+                  </article>
+                ))}
+              </div>
+              <Link href={`/blog/${workflow.guide}`} className="mt-4 inline-block font-semibold text-[var(--primary)] underline">
+                {tool.id === "compress-pdf" ? "Read the PDF compression guide" : "Read the PDF to Word guide"}
+              </Link>
+            </section>
+          )}
 
           <section className="mt-16" aria-labelledby="how-to">
             <div className="max-w-2xl">
